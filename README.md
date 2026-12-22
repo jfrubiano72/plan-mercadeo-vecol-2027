@@ -1,2 +1,3 @@
-# plan-mercadeo-vecol-2027
-Plan de Mercadeo 2027 · Vecol S.A. · Dirección de Mercadeo
+# Plan de Mercadeo 2027 · Vecol
+
+Dirección de Mercadeo · Vecol S.A. Uso interno. El contenido está cifrado y requiere clave de acceso.

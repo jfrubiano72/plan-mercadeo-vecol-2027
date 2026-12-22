@@ -9,15 +9,54 @@
 <meta property="og:title" content="Plan de Mercadeo 2027 · Vecol">
 <meta property="og:description" content="Herramienta interactiva. Dirección de Mercadeo · Vecol S.A. Uso interno.">
 <meta property="og:type" content="website">
-<meta http-equiv="refresh" content="0; url=https://claude.ai/artifact/EVeV3mAHf7yduTPVyHjxzW">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4F5F8;font-family:Georgia,'Times New Roman',serif;color:#262626}.c{text-align:center;padding:32px}h1{font-size:28px;margin:0 0 8px}p{font-family:Arial,sans-serif;color:#595959;margin:0 0 24px}a{display:inline-block;background:#1F4E79;color:#fff;text-decoration:none;font-family:Arial,sans-serif;padding:12px 22px;border-radius:6px}</style>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4F5F8;font-family:Arial,Helvetica,sans-serif;color:#262626}
+.c{background:#fff;border-top:4px solid #C8102E;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.08);padding:34px 30px;width:min(420px,88vw);text-align:center}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:26px;margin:0 0 6px}
+p{color:#595959;margin:0 0 20px;font-size:14px;line-height:1.45}
+input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1px solid #C9CDD4;border-radius:6px;margin-bottom:12px}
+button{width:100%;background:#1F4E79;color:#fff;border:0;border-radius:6px;padding:12px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#m{min-height:20px;margin-top:12px;font-size:14px;color:#C8102E}
+.s{font-size:12px;color:#8A8F98;margin-top:18px}
+</style>
 </head>
 <body>
 <div class="c">
-<h1>Plan de Mercadeo 2027 · Vecol</h1>
-<p>Dirección de Mercadeo · Vecol S.A. · Abriendo la herramienta…</p>
-<a href="https://claude.ai/artifact/EVeV3mAHf7yduTPVyHjxzW">Abrir el plan</a>
+<h1>Plan de Mercadeo 2027</h1>
+<p>Vecol S.A. · Dirección de Mercadeo<br>Escriba la clave de acceso que recibió de la Dirección de Mercadeo.</p>
+<form id="f" autocomplete="off">
+<input id="k" type="password" placeholder="Clave de acceso" autofocus>
+<button id="b" type="submit">Abrir el plan</button>
+</form>
+<div id="m"></div>
+<div class="s">Información de uso interno de Vecol S.A.</div>
 </div>
-<script>location.replace('https://claude.ai/artifact/EVeV3mAHf7yduTPVyHjxzW');</script>
+<script>
+(function(){
+  var f=document.getElementById('f'), k=document.getElementById('k'), b=document.getElementById('b'), m=document.getElementById('m');
+  var datos=null;
+  function traer(){ if(datos) return Promise.resolve(datos); return fetch('plan.dat',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('red'); return r.arrayBuffer(); }).then(function(a){ datos=new Uint8Array(a); return datos; }); }
+  traer().catch(function(){});
+  f.addEventListener('submit', function(e){
+    e.preventDefault(); var clave=k.value.trim(); if(!clave){ m.textContent='Escriba la clave.'; return; }
+    b.disabled=true; m.style.color='#595959'; m.textContent='Abriendo el plan… puede tardar unos segundos.';
+    traer().then(function(d){
+      var salt=d.slice(4,20), iv=d.slice(20,32), ct=d.slice(32), enc=new TextEncoder();
+      return crypto.subtle.importKey('raw', enc.encode(clave), 'PBKDF2', false, ['deriveKey']).then(function(base){
+        return crypto.subtle.deriveKey({name:'PBKDF2', salt:salt, iterations:310000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      }).then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM', iv:iv}, key, ct); });
+    }).then(function(z){
+      var ds=new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(ds).text();
+    }).then(function(html){
+      document.open(); document.write(html); document.close();
+    }).catch(function(err){
+      b.disabled=false; m.style.color='#C8102E';
+      m.textContent = (err && err.message==='red') ? 'No se pudo descargar el plan. Revise su conexión e intente de nuevo.' : 'La clave no es correcta. Intente de nuevo.';
+    });
+  });
+})();
+</script>
 </body>
 </html>

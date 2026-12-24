@@ -1,0 +1,29 @@
+name: Actualizar la presentación
+on:
+  push:
+    paths: ["entrega.dat"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: actualizar
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q cryptography
+      - name: Pasar la entrega a plan.dat
+        if: hashFiles('entrega.dat') != ''
+        env:
+          PLAN_CLAVE: ${{ secrets.PLAN_CLAVE }}
+          ENTREGA: ${{ secrets.ENTREGA }}
+        run: python .github/actualizar.py
+      - name: Publicar
+        if: hashFiles('entrega.dat') == ''
+        run: |
+          git config user.name "Actualizador del plan"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A plan.dat entrega.dat
+          git diff --cached --quiet || { git commit -m "Presentación actualizada $(date -u +%F_%H:%M)"; git push; }
